@@ -1,0 +1,10 @@
+# Origin URLs for D-TA5-WP4-3 benchmark files (Appendix B of the TA5-WP4 report).
+# Lines starting with # are ignored. One root:// URL per line.
+
+# Run2012BC DoubleMuParked (saved locally as Run2012BC_DoubleMuParked_Muons.root; ~2.1 GB)
+root://eospublic.cern.ch//eos/root-eos/benchmark/Run2012B_SingleMu.root
+
+# CMS Run 2012C DoubleElectron AOD files (~2.4–2.5 GB)
+root://eospublic.cern.ch//eos/opendata/cms/Run2012C/DoubleElectron/AOD/22Jan2013-v1/20000/0271ED1A-1C70-E211-95FF-00261894388A.root
+root://eospublic.cern.ch//eos/opendata/cms/Run2012C/DoubleElectron/AOD/22Jan2013-v1/20000/04F282EE-1B70-E211-90CA-00261894394B.root
+root://eospublic.cern.ch//eos/opendata/cms/Run2012C/DoubleElectron/AOD/22Jan2013-v1/20000/0A46C88C-1A70-E211-ACE3-0025905964C2.root

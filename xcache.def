@@ -1,0 +1,67 @@
+Bootstrap: docker
+From: ubuntu:22.04
+
+%post
+    set -e
+    export DEBIAN_FRONTEND=noninteractive
+    ln -fs /usr/share/zoneinfo/UTC /etc/localtime
+
+    # --- Build dependencies ---
+    apt-get update -y
+    apt-get install -y --no-install-recommends \
+        build-essential cmake git libssl-dev zlib1g-dev uuid-dev \
+        libreadline-dev libxml2-dev libcurl4-openssl-dev ca-certificates \
+        curl wget
+
+    # --- Build XRootD (use 5.6.4, matches your tests) ---
+    cd /opt
+    git clone --branch v5.6.4 --depth 1 https://github.com/xrootd/xrootd.git
+    cd xrootd
+    mkdir build && cd build
+    cmake .. -DCMAKE_INSTALL_PREFIX=/usr/local
+    make -j"$(nproc)"
+    make install
+
+    # --- Clean build tree ---
+    cd /
+    rm -rf /opt/xrootd
+
+    # --- Directories for cache, logs, runtime ---
+    mkdir -p /var/cache/xrootd /var/log/xrootd /var/run/xrootd
+    mkdir -p /etc/xrootd
+
+    # --- Minimal XCache config ---
+    cat >/etc/xrootd/xcache.cfg <<'EOF'
+# --- Core ---
+xrootd.seclib /usr/local/lib/libXrdSec.so
+all.export /
+xrd.port 1094
+
+# --- Enable proxy + disk cache ---
+ofs.osslib   libXrdPss.so
+pss.cachelib libXrdPfc.so
+
+# --- Upstream origin (EOS public) ---
+pss.origin eospublic.cern.ch:1094
+
+# --- Cache location & policy ---
+oss.localroot /var/cache/xrootd
+pfc.diskusage 0.90 0.95
+pfc.ram 1g
+EOF
+
+    # --- Cleanup ---
+    apt-get autoremove -y --purge
+    apt-get clean
+    rm -rf /var/lib/apt/lists/*
+
+%environment
+    export PATH=/usr/local/bin:$PATH
+    export LD_LIBRARY_PATH=/usr/local/lib:$LD_LIBRARY_PATH
+
+%runscript
+    echo "Starting XRootD XCache on :1094"
+    exec xrootd -c /etc/xrootd/xcache.cfg \
+                -l /var/log/xrootd/xcache.log \
+                -s /var/run/xrootd/xrootd.pid \
+                -f

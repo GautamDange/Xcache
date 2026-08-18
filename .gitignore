@@ -1,0 +1,18 @@
+# Runtime data and large artifacts
+data/
+cache/
+logs/
+run/
+xcache-data/
+xcache-logs/
+out/
+TESTING_CACHE/
+*.sif
+*.img
+
+# Local clones / vendor trees
+xrootd-xcache/
+
+# Editor / OS
+*~
+.DS_Store
